@@ -32,6 +32,11 @@ SWAGGER_ASSETS = [
     'favicon-16x16.png',
 ]
 MEASURED_RUNS = 3
+SITE_URL = 'https://fdtto.github.io/emit/'
+CARD_DESCRIPTION = (
+    'A PDF engine for many clients at once, in Java 25 and Spring Boot 4.1. '
+    'Run the whole flow in your browser, nothing to install.'
+)
 
 base, out = sys.argv[1].rstrip('/'), Path(sys.argv[2])
 
@@ -142,9 +147,20 @@ def export_page():
     export_graph('swagger/emit.js', MODULE_IMPORT)
     write('v3/api-docs.json', fetched('/v3/api-docs'))
     write('v3/swagger-config.json', fetched('/v3/api-docs/swagger-config'))
+    # Link previews (LinkedIn, Slack) read this page and never follow the refresh,
+    # so the card is described here, with absolute URLs.
+    write('og-card.png', (HERE / 'og-card.png').read_bytes())
     write(
         'index.html',
         '<!DOCTYPE html><meta charset="utf-8"><title>EMIT API</title>'
+        f'<meta name="description" content="{CARD_DESCRIPTION}">'
+        '<meta property="og:type" content="website">'
+        '<meta property="og:title" content="EMIT: multi-tenant PDF engine">'
+        f'<meta property="og:description" content="{CARD_DESCRIPTION}">'
+        f'<meta property="og:url" content="{SITE_URL}">'
+        f'<meta property="og:image" content="{SITE_URL}og-card.png">'
+        '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">'
+        '<meta name="twitter:card" content="summary_large_image">'
         '<link rel="icon" type="image/png" href="swagger-ui/favicon-32x32.png">'
         '<meta http-equiv="refresh" content="0; url=swagger-ui/index.html">'
         '<a href="swagger-ui/index.html">EMIT console</a>\n',
