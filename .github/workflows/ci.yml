@@ -45,8 +45,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: true
+
+      # tools/prumo is private: read through a deploy key that opens only that repo,
+      # so the key stays out of the main checkout and the https URL goes over SSH here.
+      - name: Fetch the Prumo submodule
+        env:
+          PRUMO_SSH_KEY: ${{ secrets.PRUMO_SSH_KEY }}
+        run: |
+          eval "$(ssh-agent -s)"
+          echo "$PRUMO_SSH_KEY" | ssh-add -
+          GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
+            git -c url."git@github.com:".insteadOf=https://github.com/ submodule update --init
 
       - name: Set up Node 22
         uses: actions/setup-node@v4
@@ -81,8 +90,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: true
+
+      # tools/prumo is private: read through a deploy key that opens only that repo,
+      # so the key stays out of the main checkout and the https URL goes over SSH here.
+      - name: Fetch the Prumo submodule
+        env:
+          PRUMO_SSH_KEY: ${{ secrets.PRUMO_SSH_KEY }}
+        run: |
+          eval "$(ssh-agent -s)"
+          echo "$PRUMO_SSH_KEY" | ssh-add -
+          GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
+            git -c url."git@github.com:".insteadOf=https://github.com/ submodule update --init
 
       - name: Set up Node 22
         uses: actions/setup-node@v4

@@ -15,6 +15,12 @@ runs:
       shell: bash
       run: docker compose up -d --wait postgres kafka redis
 
+    # Built apart so the three-minute window below times the startup alone; a cold
+    # Maven cache spent it all downloading, with nothing from Spring in app.log.
+    - name: Build the application
+      shell: bash
+      run: mvn -q -DskipTests compile
+
     - name: Start the application
       shell: bash
       run: |
